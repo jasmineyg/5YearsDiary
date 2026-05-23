@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Clipboard,
+  Link2,
   LogOut,
   Plus,
   RefreshCcw,
@@ -13,6 +14,7 @@ import {
 import { useApp } from "@/components/app-provider";
 import {
   createGroup,
+  joinGroupByInvite,
   leaveGroup,
   renameGroup,
   resetGroupInvite,
@@ -34,6 +36,7 @@ export default function SettingsPage() {
   const [nickname, setNickname] = useState(profile.nickname);
   const [emoji, setEmoji] = useState(profile.emoji_icon);
   const [newGroupName, setNewGroupName] = useState("");
+  const [inviteInput, setInviteInput] = useState("");
   const [groupName, setGroupName] = useState(activeGroup?.name ?? "");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -92,6 +95,36 @@ export default function SettingsPage() {
       await refreshGroups();
       setActiveGroupId(groupId);
     }, "小组已创建");
+  }
+
+  function parseInviteCode(value: string) {
+    const trimmed = value.trim();
+    if (!trimmed) {
+      return "";
+    }
+
+    try {
+      const url = new URL(trimmed);
+      const segments = url.pathname.split("/").filter(Boolean);
+      return segments[segments.length - 1] ?? "";
+    } catch {
+      return trimmed.replace(/^\/?invite\//, "");
+    }
+  }
+
+  async function handleJoinGroup(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await run(async () => {
+      const code = parseInviteCode(inviteInput);
+      if (!code) {
+        throw new Error("请输入邀请链接或邀请码");
+      }
+
+      const groupId = await joinGroupByInvite(code);
+      setInviteInput("");
+      await refreshGroups();
+      setActiveGroupId(groupId);
+    }, "已加入小组");
   }
 
   async function handleRenameGroup(event: React.FormEvent<HTMLFormElement>) {
@@ -206,6 +239,27 @@ export default function SettingsPage() {
         >
           <Plus size={17} aria-hidden="true" />
           创建
+        </button>
+      </form>
+
+      <form
+        onSubmit={handleJoinGroup}
+        className="space-y-3 rounded-lg border border-mist bg-white p-4 shadow-soft"
+      >
+        <h3 className="font-semibold">加入小组</h3>
+        <input
+          value={inviteInput}
+          onChange={(event) => setInviteInput(event.target.value)}
+          placeholder="粘贴邀请链接或邀请码"
+          className="h-11 w-full rounded-lg border border-mist bg-paper px-3 text-sm outline-none focus:border-leaf"
+        />
+        <button
+          type="submit"
+          disabled={busy || !inviteInput.trim()}
+          className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-honey text-sm font-medium text-white disabled:opacity-50"
+        >
+          <Link2 size={17} aria-hidden="true" />
+          加入
         </button>
       </form>
 
