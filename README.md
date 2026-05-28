@@ -31,15 +31,6 @@ The app is designed for small private groups. Each member can write one diary en
 - 成员可以主动退出小组。
   Member voluntary leave flow.
 
-## 技术栈 / Tech Stack
-
-- Next.js App Router
-- React
-- TypeScript
-- Tailwind CSS
-- Supabase Postgres, Auth, Row Level Security, and Storage
-- Vitest
-- GitHub Actions
 
 ## 本地启动 / Local Setup
 
